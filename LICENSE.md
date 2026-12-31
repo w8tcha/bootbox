@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (C) 2011-2026 by Nick Payne <nick@kurai.co.uk>
+Copyright (C) 2011-2027 by Nick Payne <nick@kurai.co.uk>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

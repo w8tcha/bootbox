@@ -1,12 +1,13 @@
 {
   "name": "@w8tcha/bootbox",
-  "version": "6.0.8",
+  "version": "6.0.9",
   "description": "Wrappers for JavaScript alert(), confirm(), prompt(), and other flexible dialogs using the Bootstrap framework",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
     "build": "vite build",
     "update-deps": "set npm_config_allow_scripts=&& npm-check -y"
   },
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@types/bootstrap": "^5.2.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.6",

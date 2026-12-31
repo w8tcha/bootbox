@@ -846,7 +846,8 @@ function prompt(...args: any[]) {
 
 	if (options.message && options.message.trim() !== '') {
 		// Add the form to whatever content the user may have added.
-		let message = generateElement(templates.promptMessage).innerHTML = options.message;
+		const message = generateElement(templates.promptMessage);
+		message.innerHTML = options.message;
 		form.prepend(message);
 		options.messageForm = form;
 	} else {
@@ -1132,8 +1133,8 @@ function sanitize(options: Options) : Options {
     return options;
 }
 
-function focusPrimaryButton(e: any) {
-    const button = e?.data?.dialog?.querySelector('.bootbox-accept') as HTMLElement;
+function focusPrimaryButton(e: Event) {
+    const button = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.bootbox-accept');
     if (button) {
         trigger(button, 'focus');
     }

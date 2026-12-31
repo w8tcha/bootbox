@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.coverage.outputs.percent }}
 
     strategy:
       matrix:
@@ -27,4 +32,33 @@ jobs:
         npm run build
     - name: Test
       run: |
-       npm run test
+       npm run test:coverage
+    - name: Read line coverage
+      id: coverage
+      run: |
+        echo "percent=$(node -p "require('./tests/coverage/coverage-summary.json').total.lines.pct")" >> "$GITHUB_OUTPUT"
+
+  # Publishes the coverage percentage to the "badges" branch, where the README badge reads it.
+  coverage-badge:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    # The release workflow depends on this workflow succeeding; a badge problem must not block it
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+    - name: Publish coverage badge
+      env:
+        GH_TOKEN: ${{ github.token }}
+        COVERAGE: ${{ needs.build.outputs.coverage }}
+      run: |
+        COLOR=$(node -p "const c = Number(process.env.COVERAGE); c >= 90 ? 'brightgreen' : c >= 75 ? 'yellow' : 'red'")
+        git init -q -b badges badge
+        cd badge
+        echo "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"${COVERAGE}%\",\"color\":\"${COLOR}\"}" > coverage.json
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add coverage.json
+        git commit -q -m "Update coverage badge"
+        git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
